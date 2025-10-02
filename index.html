@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>لوحة استبيان لاعبي الهواة - جازان</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    body{margin:0;padding:0;font-family:"Tajawal",sans-serif;background:#0b0f14;color:#fff}
+    .wrap{max-width:1200px;margin:0 auto;padding:20px}
+    header h1{font-size:1.3rem;margin-bottom:20px}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+    .card{background:#121821;border-radius:16px;padding:16px;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+    .kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+    .kpi{background:#0e141c;border:1px solid #1e2937;border-radius:12px;padding:16px;text-align:center}
+    .kpi .label{font-size:.9rem;color:#aaa}
+    .kpi .value{font-size:1.6rem;font-weight:bold;margin-top:6px}
+    .chart{height:360px}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:6px;border:1px solid #333;text-align:center}
+    th{background:#1f2937}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>لوحة بيانات استبيان لاعبي الهواة – منطقة جازان</h1>
+  </header>
+
+  <div class="grid">
+    <section class="kpis card">
+      <div class="kpi"><div class="label">إجمالي المشاركين</div><div class="value" id="kpi_total">–</div></div>
+      <div class="kpi"><div class="label">% المسجلين في نادي</div><div class="value" id="kpi_club">–</div></div>
+      <div class="kpi"><div class="label">% يريدون ملف رقمي</div><div class="value" id="kpi_cv">–</div></div>
+      <div class="kpi"><div class="label">% سيستخدمون التطبيق</div><div class="value" id="kpi_app">–</div></div>
+    </section>
+
+    <section class="card" style="grid-column:1/7">
+      <h3>توزيع الفئات العمرية</h3>
+      <div id="chart_age" class="chart"></div>
+    </section>
+
+    <section class="card" style="grid-column:7/-1">
+      <h3>هل سبق وسجلت في نادي؟</h3>
+      <div id="chart_club" class="chart"></div>
+    </section>
+
+    <section class="card" style="grid-column:1/7">
+      <h3>الرغبة في ملف رقمي</h3>
+      <div id="chart_cv" class="chart"></div>
+    </section>
+
+    <section class="card" style="grid-column:7/-1">
+      <h3>النية لاستخدام التطبيق (حسب الفئة العمرية)</h3>
+      <div id="chart_app_by_age" class="chart"></div>
+    </section>
+
+    <section class="card" style="grid-column:1/-1">
+      <h3>التحديات (Donut Chart)</h3>
+      <div id="chart_challenges" class="chart"></div>
+    </section>
+
+    <section class="card" style="grid-column:1/-1">
+      <h3>جميع البيانات (جدول كامل)</h3>
+      <div id="table_all" style="overflow-x:auto;max-height:400px;overflow-y:auto;background:#0e141c;border-radius:12px;padding:10px"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+const raw = [{"Age_Group": "18-20", "Club_Registered": "نعم", "Club_Name": "نادي الوطن ", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "18-20", "Club_Registered": "لا", "Club_Name": "الجاضع", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "15-17", "Club_Registered": "نعم", "Club_Name": "فريق التحدي ", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "ما اعتقد", "Use_App": "أكيد"}, {"Age_Group": "21+", "Club_Registered": "لا", "Club_Name": "None", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "ممكن", "Use_App": "ممكن"}, {"Age_Group": "21+", "Club_Registered": "لا", "Club_Name": "None", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "ممكن", "Use_App": "ممكن"}, {"Age_Group": "15-17", "Club_Registered": "لا", "Club_Name": "None", "Main_Challenge": "ما ألقى فرص", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "21+", "Club_Registered": "لا", "Club_Name": "None", "Main_Challenge": "ما ألقى فرص", "Want_Digital_CV": "ما اعتقد", "Use_App": "ما اعتقد"}, {"Age_Group": "21+", "Club_Registered": "نعم", "Club_Name": "حطين", "Main_Challenge": "ما ألقى فرص", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "18-20", "Club_Registered": "لا", "Club_Name": "None", "Main_Challenge": "ما أعرف كيف أطور نفسي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "21+", "Club_Registered": "نعم", "Club_Name": "حطين", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "15-17", "Club_Registered": "نعم", "Club_Name": "نادي حطين", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "18-20", "Club_Registered": "نعم", "Club_Name": "التحدي", "Main_Challenge": "ما أعرف كيف أطور نفسي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "15-17", "Club_Registered": "نعم", "Club_Name": "نادي حطين", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "18-20", "Club_Registered": "نعم", "Club_Name": "نادي الوطن و نادي حطين ونادي التهامي", "Main_Challenge": "ما ألقى فرص", "Want_Digital_CV": "ممكن", "Use_App": "أكيد"}, {"Age_Group": "21+", "Club_Registered": "نعم", "Club_Name": "اكادمية الليث الابيض", "Main_Challenge": "ما ألقى فرص", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "21+", "Club_Registered": "نعم", "Club_Name": "نادي التهامي", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "15-17", "Club_Registered": "لا", "Club_Name": "None", "Main_Challenge": "ما أعرف كيف أطور نفسي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "21+", "Club_Registered": "لا", "Club_Name": "None", "Main_Challenge": "ما ألقى فرص", "Want_Digital_CV": "ممكن", "Use_App": "أكيد"}, {"Age_Group": "15-17", "Club_Registered": "نعم", "Club_Name": "التحدي", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "18-20", "Club_Registered": "نعم", "Club_Name": "نادي حطين ", "Main_Challenge": "ما ألقى فرص", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "21+", "Club_Registered": "نعم", "Club_Name": "التهامي ", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "أكيد", "Use_App": "ما اعتقد"}, {"Age_Group": "18-20", "Club_Registered": "نعم", "Club_Name": "حطين", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "18-20", "Club_Registered": "نعم", "Club_Name": "حطين الله يحرقه", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "18-20", "Club_Registered": "لا", "Club_Name": "التحدي ", "Main_Challenge": "ما أعرف كيف أطور نفسي", "Want_Digital_CV": "ما اعتقد", "Use_App": "ما اعتقد"}, {"Age_Group": "18-20", "Club_Registered": "نعم", "Club_Name": "العين ", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "18-20", "Club_Registered": "نعم", "Club_Name": "None", "Main_Challenge": "ما ألقى فرص", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "18-20", "Club_Registered": "نعم", "Club_Name": "التهامي", "Main_Challenge": "ما ألقى فرص", "Want_Digital_CV": "ممكن", "Use_App": "أكيد"}, {"Age_Group": "21+", "Club_Registered": "نعم", "Club_Name": "اليرموك الصواري التهامي حطين ", "Main_Challenge": "ما ألقى فرص", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "21+", "Club_Registered": "لا", "Club_Name": "None", "Main_Challenge": "ما ألقى فرص", "Want_Digital_CV": "ما اعتقد", "Use_App": "أكيد"}, {"Age_Group": "21+", "Club_Registered": "نعم", "Club_Name": "الوطن", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "21+", "Club_Registered": "لا", "Club_Name": "نيجيريا ", "Main_Challenge": "ما ألقى فرص", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "15-17", "Club_Registered": "نعم", "Club_Name": "الأمجاد ", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "18-20", "Club_Registered": "نعم", "Club_Name": "الليث الأبيض + الامجاد ", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "15-17", "Club_Registered": "لا", "Club_Name": "None", "Main_Challenge": "ما ألقى فرص", "Want_Digital_CV": "ممكن", "Use_App": "أكيد"}, {"Age_Group": "21+", "Club_Registered": "لا", "Club_Name": "المحمدية ", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "21+", "Club_Registered": "لا", "Club_Name": "المحمدية ", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "18-20", "Club_Registered": "لا", "Club_Name": "None", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "21+", "Club_Registered": "نعم", "Club_Name": "نادي الوطن ", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "ممكن", "Use_App": "أكيد"}, {"Age_Group": "15-17", "Club_Registered": "نعم", "Club_Name": "الاتحاد", "Main_Challenge": "ما ألقى فرص", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "21+", "Club_Registered": "لا", "Club_Name": "None", "Main_Challenge": "ما ألقى فرص", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "18-20", "Club_Registered": "لا", "Club_Name": "None", "Main_Challenge": "ما ألقى فرص", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "18-20", "Club_Registered": "لا", "Club_Name": "None", "Main_Challenge": "ما أعرف كيف أطور نفسي", "Want_Digital_CV": "ممكن", "Use_App": "أكيد"}, {"Age_Group": "21+", "Club_Registered": "لا", "Club_Name": "None", "Main_Challenge": "ما أعرف كيف أطور نفسي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "18-20", "Club_Registered": "لا", "Club_Name": "None", "Main_Challenge": "ما أعرف كيف أطور نفسي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "21+", "Club_Registered": "لا", "Club_Name": "None", "Main_Challenge": "ما ألقى فرص", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "21+", "Club_Registered": "نعم", "Club_Name": "القاضي", "Main_Challenge": "ما ألقى فرص", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "21+", "Club_Registered": "لا", "Club_Name": "None", "Main_Challenge": "ما ألقى فرص", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "21+", "Club_Registered": "لا", "Club_Name": "None", "Main_Challenge": "ما ألقى فرص", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "21+", "Club_Registered": "نعم", "Club_Name": "نادي الامجاد ", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "18-20", "Club_Registered": "نعم", "Club_Name": "نادي الوطن ", "Main_Challenge": "ما ألقى فرص", "Want_Digital_CV": "ممكن", "Use_App": "ما اعتقد"}, {"Age_Group": "21+", "Club_Registered": "لا", "Club_Name": "None", "Main_Challenge": "ما ألقى فرص", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "21+", "Club_Registered": "نعم", "Club_Name": "الوطن", "Main_Challenge": "ما ألقى فرص", "Want_Digital_CV": "ممكن", "Use_App": "ما اعتقد"}, {"Age_Group": "21+", "Club_Registered": "لا", "Club_Name": "None", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "15-17", "Club_Registered": "نعم", "Club_Name": "لوسيل ", "Main_Challenge": "ما أعرف كيف أطور نفسي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "اقل من 15", "Club_Registered": "نعم", "Club_Name": "اكادميه لوسيل ", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "أكيد", "Use_App": "ممكن"}, {"Age_Group": "15-17", "Club_Registered": "نعم", "Club_Name": "اكاديمية لوسيل ", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "اقل من 15", "Club_Registered": "نعم", "Club_Name": "لوسيل ", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "اقل من 15", "Club_Registered": "نعم", "Club_Name": "اكاديمية الليث الأبيض ", "Main_Challenge": "ما أعرف كيف أطور نفسي", "Want_Digital_CV": "ممكن", "Use_App": "أكيد"}, {"Age_Group": "اقل من 15", "Club_Registered": "نعم", "Club_Name": "اكاديميه لوسيل ", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "اقل من 15", "Club_Registered": "نعم", "Club_Name": "الترجي في قرية ابو الطيور ", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "21+", "Club_Registered": "نعم", "Club_Name": "None", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "18-20", "Club_Registered": "نعم", "Club_Name": "الامجاد", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "اقل من 15", "Club_Registered": "نعم", "Club_Name": "نادي التهامي وفريق الصقور في جيزان ولوسيل الان", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "ممكن", "Use_App": "ممكن"}, {"Age_Group": "اقل من 15", "Club_Registered": "نعم", "Club_Name": "لوسيل ", "Main_Challenge": "ما أعرف كيف أطور نفسي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "18-20", "Club_Registered": "نعم", "Club_Name": "اكاديمية لوسيل، نادي الوطن ", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "15-17", "Club_Registered": "نعم", "Club_Name": "الليث الأبيض وأكاديمية لوسيل", "Main_Challenge": "ما ألقى فرص", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "اقل من 15", "Club_Registered": "لا", "Club_Name": "None", "Main_Challenge": "ما ألقى فرص", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}, {"Age_Group": "15-17", "Club_Registered": "نعم", "Club_Name": "None", "Main_Challenge": "ما أحد يشوف مستواي", "Want_Digital_CV": "أكيد", "Use_App": "أكيد"}];
+
+function countBy(arr,key){const map={};arr.forEach(r=>{const k=r[key];if(k)map[k]=(map[k]||0)+1});return map;}
+function percent(part,total){return total?Math.round((part/total)*100):0}
+
+function render(){
+  const n = raw.length;
+  document.getElementById('kpi_total').textContent = n;
+  const club=countBy(raw,'Club_Registered');
+  document.getElementById('kpi_club').textContent= percent(club['نعم']||0,n)+"%";
+  const cv=countBy(raw,'Want_Digital_CV');
+  document.getElementById('kpi_cv').textContent= percent((cv['أكيد']||0)+(cv['ممكن']||0),n)+"%";
+  const app=countBy(raw,'Use_App');
+  document.getElementById('kpi_app').textContent= percent((app['أكيد']||0)+(app['ممكن']||0),n)+"%";
+
+  // Age bar
+  const ageMap=countBy(raw,'Age_Group');
+  Plotly.newPlot('chart_age',[{type:'bar',x:Object.values(ageMap),y:Object.keys(ageMap),orientation:'h',text:Object.values(ageMap),textposition:'auto'}],{margin:{t:20,l:60},paper_bgcolor:'transparent',plot_bgcolor:'transparent'});
+
+  // Club donut
+  const clubMap=countBy(raw,'Club_Registered');
+  Plotly.newPlot('chart_club',[{type:'pie',labels:Object.keys(clubMap),values:Object.values(clubMap),hole:.5,textinfo:'label+percent'}],{paper_bgcolor:'transparent'});
+
+  // CV donut
+  const cvMap=countBy(raw,'Want_Digital_CV');
+  Plotly.newPlot('chart_cv',[{type:'pie',labels:Object.keys(cvMap),values:Object.values(cvMap),hole:.5,textinfo:'label+percent'}],{paper_bgcolor:'transparent'});
+
+  // App by Age stacked
+  const ages=[...new Set(raw.map(r=>r.Age_Group))];
+  const opts=[...new Set(raw.map(r=>r.Use_App))];
+  const traces=opts.map(opt=>({type:'bar',name:opt,x:ages,y:ages.map(a=>raw.filter(r=>r.Age_Group===a&&r.Use_App===opt).length)}));
+  Plotly.newPlot('chart_app_by_age',traces,{barmode:'stack',paper_bgcolor:'transparent'});
+
+  // Challenges donut
+  const chMap=countBy(raw,'Main_Challenge');
+  Plotly.newPlot('chart_challenges',[{type:'pie',labels:Object.keys(chMap),values:Object.values(chMap),hole:.5,textinfo:'label+percent'}],{paper_bgcolor:'transparent'});
+
+  // Full table
+  let html = '<table>'; 
+  html += '<tr>'+Object.keys(raw[0]).map(c=>`<th>${c}</th>`).join('')+'</tr>';
+  raw.forEach(r=>{
+    html += '<tr>'+Object.values(r).map(v=>`<td>${v}</td>`).join('')+'</tr>';
+  });
+  html += '</table>';
+  document.getElementById('table_all').innerHTML = html;
+}
+render();
+</script>
+</body>
+</html>
